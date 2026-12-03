@@ -77,3 +77,48 @@ O diagrama apresenta as possíveis causas do problema identificado na cooperativ
 - Os pontos são concedidos quando os requisitos pontuáveis são atendidos?
 
 Essas regras precisam ser confirmadas com a cooperativa para garantir que o sistema apresente resultados corretos.
+
+## D — Do (Modelagem da Solução)
+
+Nesta etapa é apresentada a modelagem comportamental e estrutural do **Sistema de Checklist de Boas Práticas** por meio da Linguagem de Modelagem Unificada (**UML**), detalhando os perfis de usuários, as funcionalidades essenciais e a estrutura de dados que sustenta a operação offline em campo e a rastreabilidade das avaliações.
+
+### 1. Diagrama de Casos de Uso
+
+O Diagrama de Casos de Uso delimita as fronteiras da aplicação, os três atores externos e as oito funcionalidades principais do sistema.
+
+#### 1.1 Atores do Sistema
+* **Técnico de Campo:** responsável por conduzir as visitas nas propriedades rurais, iniciando a avaliação, preenchendo os 35 itens do checklist (inclusive sem conexão com a internet) e sincronizando os registros com o servidor.
+* **Produtor Rural:** titular da propriedade avaliada; consulta o histórico de visitas, verifica sua classificação e visualiza orientações corretivas para eventuais não conformidades.
+* **Gestor da Cooperativa:** administra os requisitos, pesos e itens obrigatórios do checklist, acompanha o histórico geral das avaliações e exporta os dados para bonificação e análise no Power BI.
+
+#### 1.2 Especificação dos Casos de Uso
+
+| Código | Caso de Uso | Ator(es) | Descrição Funcional |
+| :--- | :--- | :--- | :--- |
+| **UC01** | Iniciar Avaliação na Propriedade | Técnico de Campo | Abre uma nova avaliação identificando o cooperado e a propriedade rural a ser vistoriada. |
+| **UC02** | Preencher 35 Itens do Checklist (Offline) | Técnico de Campo | Registra conformidade, observações e evidências dos 35 requisitos sem depender de internet, salvando localmente. |
+| **UC03** | Calcular Pontuação e Classificação | Sistema (`«include»`) | Soma os pesos dos itens conformes e classifica a propriedade (**Ouro**, **Padrão** ou **Reprovado**) conforme as regras da cooperativa. |
+| **UC04** | Exibir Orientações Corretivas na Hora | Produtor Rural / Técnico (`«extend»`) | Apresenta recomendações práticas de ajuste sempre que uma não conformidade é registrada durante a visita. |
+| **UC05** | Sincronizar Avaliações com Servidor | Técnico de Campo | Envia as avaliações armazenadas localmente para a base central assim que o dispositivo recupera o acesso à internet. |
+| **UC06** | Consultar Histórico e Resultado da Visita | Produtor Rural / Gestor | Permite visualizar avaliações anteriores, notas obtidas e a evolução da propriedade ao longo do tempo. |
+| **UC07** | Gerenciar Requisitos e Itens Obrigatórios | Gestor da Cooperativa | Permite cadastrar e atualizar critérios, pesos, orientações técnicas e itens eliminatórios do checklist. |
+| **UC08** | Exportar Dados para Pagamento e Power BI | Gestor da Cooperativa | Consolida e exporta os resultados das avaliações para cálculo de bonificação por litro e painéis gerenciais no Power BI. |
+
+#### 1.3 Relacionamentos UML
+* **Inclusão (`«include»`):** `UC02` inclui obrigatoriamente `UC03`, garantindo que toda avaliação finalizada execute automaticamente o cálculo da pontuação e a definição da classificação.
+* **Extensão (`«extend»`):** `UC04` estende `UC02`, sendo acionado condicionalmente apenas quando alguma não conformidade é identificada durante o preenchimento.
+
+---
+
+### 2. Diagrama de Classes
+
+O Diagrama de Classes define a arquitetura estática de dados do sistema, especificando entidades, atributos, métodos, multiplicidades e regras de negócio.
+
+#### 2.1 Estrutura das Classes
+* **`Produtor` e `Propriedade`:** armazenam os dados cadastrais do cooperado (`idProdutor`, `nome`, `cpfCnpj`, `telefone`) e de suas unidades produtivas (`idPropriedade`, `nomeFazenda`, `municipio`, `latitude`, `longitude`). Um produtor pode possuir uma ou mais propriedades (`1` para `1..*`), avaliadas de forma independente.
+* **`Tecnico`:** identifica o profissional responsável pela vistoria (`idTecnico`, `nome`, `registroProfissional`) e executa o método `sincronizarDados()` para transmitir as avaliações offline.
+* **`Avaliacao`:** classe central que consolida os registros da visita (`idAvaliacao`, `dataVisita`, `pontuacaoTotal`, `classificacao`, `sincronizado`). Seus métodos calculam a nota (`calcularNota()`), determinam o nível (`definirClassificacao()`) e compilam as ações corretivas (`gerarPlanoAcao()`).
+* **`ItemAvaliado` e `RequisitoChecklist`:** cada avaliação é formada por uma composição obrigatória de 35 itens (`1` para `35`). Cada resposta registrada (`conforme`, `observacao`, `fotoEvidencia`) referencia um requisito oficial do catálogo (`numeroItem`, `categoria`, `descricao`, `peso`, `obrigatorio`, `orientacaoCorretiva`).
+
+#### 2.2 Regras de Negócio Modeladas
+* **Reprovação Automática por Item Obrigatório:** no método `definirClassificacao()`, caso qualquer `ItemAvaliado` possua `conforme = false` vinculado a um `RequisitoChecklist` marcado como `obrigatorio = true`, a classificação final é definida automaticamente como **Reprovado**, independentemente da nota acumulada.
