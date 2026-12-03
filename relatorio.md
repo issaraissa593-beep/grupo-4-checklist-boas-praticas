@@ -82,7 +82,7 @@ Essas regras precisam ser confirmadas com a cooperativa para garantir que o sist
 
 Nesta etapa é apresentada a modelagem comportamental e estrutural do **Sistema de Checklist de Boas Práticas** por meio da Linguagem de Modelagem Unificada (**UML**), detalhando os perfis de usuários, as funcionalidades essenciais e a estrutura de dados que sustenta a operação offline em campo e a rastreabilidade das avaliações.
 
-### 1. Diagrama de Casos de Uso
+### 1. Diagrama de Casos de Uso (diagramas/diagrama_casos_de_uso.png)
 
 O Diagrama de Casos de Uso delimita as fronteiras da aplicação, os três atores externos e as oito funcionalidades principais do sistema.
 
@@ -110,7 +110,7 @@ O Diagrama de Casos de Uso delimita as fronteiras da aplicação, os três atore
 
 ---
 
-### 2. Diagrama de Classes
+### 2. Diagrama de Classes (diagramas/diagrama_classes_avaliacao_rural.png)
 
 O Diagrama de Classes define a arquitetura estática de dados do sistema, especificando entidades, atributos, métodos, multiplicidades e regras de negócio.
 
